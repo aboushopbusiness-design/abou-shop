@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>marché.com : achetez et vendez en confiance</title>
+<style>
+:root{--fond:#F2F5F3;--encre:#14201B;--vert:#0F3D2E;--vert2:#1B6B50;--safran:#F2A900;--gris:#5C6B64;--bord:#D3DCD7;--blanc:#fff;--err:#B3261E}
+@media (prefers-color-scheme:dark){:root{--fond:#0E1612;--encre:#EAF1ED;--vert:#7FD1AE;--vert2:#4FB28A;--gris:#9DB0A6;--bord:#26352E;--blanc:#16231D}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--encre);line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bord)}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:.02em;color:var(--vert)}
+.logo b{color:var(--safran)}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.btn{background:var(--vert);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700;width:100%}
+@media (prefers-color-scheme:dark){.btn{color:#0E1612}}
+.btn:disabled{opacity:.6}
+.lien{background:none;border:0;color:var(--vert2);font-weight:700;padding:6px}
+main{max-width:720px;margin:0 auto;padding:0 16px 48px}
+.hero{padding:28px 0 8px}
+h1{font-size:1.85rem;line-height:1.15;margin:0 0 10px;max-width:16em}
+.hero p{color:var(--gris);margin:0;max-width:34em}
+.filtre{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+label{display:block;font-size:.85rem;color:var(--gris);margin-bottom:4px}
+select,input{width:100%;padding:11px 12px;border:1px solid var(--bord);border-radius:10px;background:var(--blanc);color:var(--encre)}
+:focus-visible{outline:3px solid var(--safran);outline-offset:2px}
+h2{font-size:1.15rem;margin:26px 0 10px}
+.liste{display:grid;gap:10px}
+.acteur{background:var(--blanc);border:1px solid var(--bord);border-left:5px solid var(--bord);border-radius:12px;padding:12px 14px}
+.acteur.proche{border-left-color:var(--safran)}
+.acteur .nom{font-weight:700}
+.acteur .meta{color:var(--gris);font-size:.9rem}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px;background:var(--vert);color:#fff;vertical-align:middle}
+@media (prefers-color-scheme:dark){.badge{color:#0E1612}}
+.vide{color:var(--gris);padding:14px;border:1px dashed var(--bord);border-radius:12px}
+.carte{background:var(--blanc);border:1px solid var(--bord);border-radius:14px;padding:16px;margin-top:10px}
+.onglets{display:flex;gap:8px;margin-bottom:12px}
+.onglets button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bord);background:transparent;color:var(--encre);font-weight:700}
+.onglets button[aria-selected=true]{background:var(--vert);color:#fff;border-color:var(--vert)}
+@media (prefers-color-scheme:dark){.onglets button[aria-selected=true]{color:#0E1612}}
+.champ{margin-bottom:12px}
+.msg{margin-top:12px;font-size:.92rem}
+.msg.err{color:var(--err)}
+.msg.ok{color:var(--vert2)}
+.note{color:var(--gris);font-size:.85rem;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">marché<b>.com</b></div>
+  <div id="barre"><button class="lien" id="btnCompte">Mon compte</button></div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Achetez et vendez avec des gens vérifiés, près de chez vous.</h1>
+    <p>Chaque vendeur et fournisseur est contrôlé avant d'avoir le badge vérifié. Vous voyez d'abord ceux de votre ville et de votre pays.</p>
+  </section>
+
+  <section class="filtre" aria-label="Où êtes-vous ?">
+    <div><label for="fPays">Mon pays</label><select id="fPays"></select></div>
+    <div><label for="fVille">Ma ville</label><input id="fVille" placeholder="Ex : Conakry" autocomplete="off"></div>
+  </section>
+
+  <h2>Vendeurs et fournisseurs</h2>
+  <div id="liste" class="liste" aria-live="polite"><div class="vide">Chargement…</div></div>
+
+  <section id="compte" class="carte" hidden>
+    <div id="vueSortie">
+      <div class="onglets" role="tablist">
+        <button role="tab" id="tIns" aria-selected="true">Créer un compte</button>
+        <button role="tab" id="tCon" aria-selected="false">Se connecter</button>
+      </div>
+      <form id="formIns" novalidate>
+        <div class="champ"><label for="iNom">Nom ou nom de la boutique</label><input id="iNom" required maxlength="80" autocomplete="name"></div>
+        <div class="champ"><label for="iType">Je suis</label>
+          <select id="iType"><option value="buyer">Acheteur</option><option value="seller">Vendeur indépendant</option><option value="supplier">Fournisseur</option></select></div>
+        <div class="champ"><label for="iPays">Pays</label><select id="iPays"></select></div>
+        <div class="champ"><label for="iVille">Ville</label><input id="iVille" maxlength="60" autocomplete="address-level2"></div>
+        <div class="champ"><label for="iMail">Email</label><input id="iMail" type="email" required autocomplete="email"></div>
+        <div class="champ"><label for="iPass">Mot de passe (8 caractères minimum)</label><input id="iPass" type="password" minlength="8" required autocomplete="new-password"></div>
+        <button class="btn" id="bIns" type="submit">Créer mon compte</button>
+        <p class="note">Les vendeurs et fournisseurs peuvent publier des produits après vérification de leur compte par marché.com.</p>
+      </form>
+      <form id="formCon" novalidate hidden>
+        <div class="champ"><label for="cMail">Email</label><input id="cMail" type="email" required autocomplete="email"></div>
+        <div class="champ"><label for="cPass">Mot de passe</label><input id="cPass" type="password" required autocomplete="current-password"></div>
+        <button class="btn" id="bCon" type="submit">Se connecter</button>
+      </form>
+    </div>
+    <div id="vueEntree" hidden>
+      <p id="bonjour" style="margin-top:0"></p>
+      <button class="btn" id="bOut">Se déconnecter</button>
+    </div>
+    <div id="msg" class="msg" role="status"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL="https://oorigbieggjzlduuafxt.supabase.co";
+var SB_KEY="sb_publishable_zylDyHGz5m42OrAJ2Zw8ww_TSk18xcp";
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var PAYS=[["GN","Guinée"],["SN","Sénégal"],["ML","Mali"],["CI","Côte d'Ivoire"],["SL","Sierra Leone"],["LR","Liberia"],["GW","Guinée-Bissau"],["MR","Mauritanie"],["BF","Burkina Faso"],["GH","Ghana"],["NG","Nigeria"],["TG","Togo"],["BJ","Bénin"],["CM","Cameroun"],["MA","Maroc"],["DZ","Algérie"],["TN","Tunisie"],["EG","Égypte"],["FR","France"],["BE","Belgique"],["ES","Espagne"],["TR","Turquie"],["AE","Émirats arabes unis"],["CN","Chine"],["IN","Inde"],["US","États-Unis"],["CA","Canada"],["BR","Brésil"]];
+var NOMS={};PAYS.forEach(function(p){NOMS[p[0]]=p[1]});
+var TYPES={seller:"Vendeur",supplier:"Fournisseur"};
+var $=function(i){return document.getElementById(i)};
+var acteurs=[];
+
+function remplirPays(sel){sel.innerHTML="";PAYS.forEach(function(p){var o=document.createElement("option");o.value=p[0];o.textContent=p[1];sel.appendChild(o)})}
+remplirPays($("fPays"));remplirPays($("iPays"));
+var reg=((navigator.language||"").split("-")[1]||"").toUpperCase();
+var paysDefaut=localStorage.getItem("abou_pays")||(NOMS[reg]?reg:"GN");
+$("fPays").value=paysDefaut;$("iPays").value=paysDefaut;
+$("fVille").value=localStorage.getItem("abou_ville")||"";
+
+function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+
+function afficher(){
+  var pays=$("fPays").value,ville=norm($("fVille").value);
+  try{localStorage.setItem("abou_pays",pays);localStorage.setItem("abou_ville",$("fVille").value)}catch(e){}
+  var rang=function(a){if(ville&&a.country===pays&&norm(a.city)===ville)return 0;if(a.country===pays)return 1;return 2};
+  var tri=acteurs.slice().sort(function(a,b){return rang(a)-rang(b)||(b.is_verified-a.is_verified)||a.display_name.localeCompare(b.display_name)});
+  var L=$("liste");L.innerHTML="";
+  if(!tri.length){var v=document.createElement("div");v.className="vide";v.textContent="Aucun vendeur pour le moment. Créez un compte vendeur pour être parmi les premiers.";L.appendChild(v);return}
+  tri.forEach(function(a){
+    var d=document.createElement("div");d.className="acteur"+(rang(a)<2?" proche":"");
+    var n=document.createElement("div");n.className="nom";n.textContent=a.display_name||"Sans nom";
+    if(a.is_verified){var b=document.createElement("span");b.className="badge";b.textContent="Vérifié";n.appendChild(b)}
+    var m=document.createElement("div");m.className="meta";
+    var lieu=[a.city,NOMS[a.country]||a.country].filter(Boolean).join(", ");
+    m.textContent=(TYPES[a.account_type]||"")+(lieu?" • "+lieu:"");
+    d.appendChild(n);d.appendChild(m);L.appendChild(d);
+  });
+}
+
+async function charger(){
+  var r=await sb.from("profiles").select("display_name,country,city,account_type,is_verified").in("account_type",["seller","supplier"]);
+  if(r.error){$("liste").innerHTML="";var e=document.createElement("div");e.className="vide";e.textContent="Impossible de charger la liste. Vérifiez votre connexion et réessayez.";$("liste").appendChild(e);return}
+  acteurs=r.data||[];afficher();
+}
+$("fPays").addEventListener("change",afficher);
+$("fVille").addEventListener("input",afficher);
+
+function dire(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err")}
+function onglet(ins){$("formIns").hidden=!ins;$("formCon").hidden=ins;$("tIns").setAttribute("aria-selected",ins);$("tCon").setAttribute("aria-selected",!ins);dire("",true)}
+$("tIns").onclick=function(){onglet(true)};
+$("tCon").onclick=function(){onglet(false)};
+$("btnCompte").onclick=function(){var c=$("compte");c.hidden=!c.hidden;if(!c.hidden)c.scrollIntoView({behavior:"smooth",block:"start"})};
+
+function messageErreur(e){
+  var m=(e&&e.message||"").toLowerCase();
+  if(m.indexOf("already")>-1)return "Cet email a déjà un compte. Utilisez « Se connecter ».";
+  if(m.indexOf("invalid login")>-1)return "Email ou mot de passe incorrect.";
+  if(m.indexOf("email not confirmed")>-1)return "Confirmez d'abord votre email avec le lien reçu.";
+  if(m.indexOf("password")>-1)return "Mot de passe trop court : 8 caractères minimum.";
+  if(m.indexOf("rate")>-1)return "Trop d'essais. Attendez quelques minutes.";
+  return "Une erreur est survenue. Vérifiez les champs et réessayez.";
+}
+
+$("formIns").addEventListener("submit",async function(ev){
+  ev.preventDefault();
+  var nom=$("iNom").value.trim(),mail=$("iMail").value.trim(),pass=$("iPass").value;
+  if(!nom||!mail||pass.length<8){dire("Remplissez le nom, l'email et un mot de passe de 8 caractères minimum.");return}
+  $("bIns").disabled=true;dire("Création du compte…",true);
+  var r=await sb.auth.signUp({email:mail,password:pass,options:{data:{display_name:nom,account_type:$("iType").value,country:$("iPays").value,city:$("iVille").value.trim()}}});
+  $("bIns").disabled=false;
+  if(r.error){dire(messageErreur(r.error));return}
+  if(r.data.session){dire("Compte créé. Bienvenue !",true)}
+  else{dire("Compte créé. Ouvrez l'email reçu et touchez le lien pour confirmer, puis connectez-vous.",true);onglet(false);$("cMail").value=mail}
+});
+
+$("formCon").addEventListener("submit",async function(ev){
+  ev.preventDefault();
+  $("bCon").disabled=true;dire("Connexion…",true);
+  var r=await sb.auth.signInWithPassword({email:$("cMail").value.trim(),password:$("cPass").value});
+  $("bCon").disabled=false;
+  if(r.error){dire(messageErreur(r.error));return}
+  dire("",true);
+});
+
+$("bOut").onclick=async function(){await sb.auth.signOut()};
+
+async function etat(session){
+  var dedans=!!session;
+  $("vueSortie").hidden=dedans;$("vueEntree").hidden=!dedans;
+  $("btnCompte").textContent=dedans?"Mon compte":"Se connecter";
+  if(dedans){
+    var r=await sb.from("profiles").select("display_name,account_type,is_verified").eq("id",session.user.id).maybeSingle();
+    var p=r.data||{};
+    var t=p.account_type==="buyer"?"acheteur":(TYPES[p.account_type]||"").toLowerCase();
+    var s="Bonjour "+(p.display_name||"")+" (compte "+t+").";
+    if(p.account_type!=="buyer")s+=p.is_verified?" Votre compte est vérifié.":" Votre compte est en attente de vérification.";
+    $("bonjour").textContent=s;
+  }
+}
+sb.auth.onAuthStateChange(function(_e,session){etat(session);charger()});
+sb.auth.getSession().then(function(r){etat(r.data.session)});
+charger();
+</script>
+</body>
+</html>
